@@ -20,6 +20,14 @@ EOT
       read   = optional(string)
     }))
   }))
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_server_dns_aliases : (
+        can(regex("^[0-9a-z][-0-9a-z]{0,127}[0-9a-z]$", v.name))
+      )
+    ])
+    error_message = "Server DNS Alias name cannot be empty or null. It can only be made up of lowercase letters 'a'-'z', the numbers 0-9 and the hyphen. The hyphen may not lead or trail in the name"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
